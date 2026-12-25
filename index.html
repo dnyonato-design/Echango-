@@ -243,6 +243,20 @@ svg.bars{width:100%;height:auto;display:block}svg.bars g{cursor:pointer}
 @keyframes spDot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spFade{to{opacity:1}}
+#nw{position:absolute;inset:0;z-index:66;background:rgba(8,15,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:spFade .25s ease both;opacity:0}
+#nw .nc{width:100%;max-width:360px;background:var(--bg,#fff);border-radius:26px;overflow:hidden;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:nwPop .45s cubic-bezier(.2,1.2,.4,1) both}
+#nw .nt{position:relative;padding:34px 20px 20px;background:linear-gradient(160deg,#C8202A,#E5484D 60%,#B3141E);color:#fff}
+#nw .nt::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px);background-size:74px 66px,53px 47px,31px 37px;background-position:8px 6px,30px 24px,14px 40px;animation:nwSnow 9s linear infinite;pointer-events:none}
+#nw .nlg{position:relative;display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:#fff;margin:14px 0 6px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#nw .nlg .hat{display:block;left:-11px;top:-8.5px;width:62px}
+#nw h2{position:relative;margin:12px 0 0;font-family:var(--display);font-size:26px;line-height:1.15}
+#nw .nb{padding:18px 22px 22px;display:grid;gap:14px}
+#nw .nb p{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
+#nw .nb .sg{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+#nw .btn{width:100%;background:#C8202A;color:#fff}
+@keyframes nwPop{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes nwSnow{to{background-position:8px 72px,30px 71px,14px 77px}}
+@media (prefers-reduced-motion:reduce){#nw .nt::before{animation:none}#nw .nc{animation:none}}
 @keyframes spSlide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @keyframes spAuto{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.spin{animation:none}
@@ -1515,6 +1529,23 @@ var T0=Date.now(),splashDone=false;
     var p=getListing(id);if(!p)return;
     openShare({label:'Partager cette annonce',title:p.title,text:'Regarde cette annonce sur Échango : '+p.title+' – '+fmt(p.price)+(p.loc?' ('+p.loc+')':''),url:shareUrl(p)});
   }
+  function nwClose(){var e=$('#nw');if(e&&e.parentNode)e.parentNode.removeChild(e);}
+  function nwOpen(){
+    if($('#nw'))return;
+    var el=document.createElement('div');el.id='nw';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','nwh');
+    el.innerHTML='<div class="nc"><div class="nt"><span class="nlg"><span class="mk"><img class="hat hb" src="hat-back.png" alt="" width="62" height="56">'+markSvg(56)+'<img class="hat hf" src="hat-front.png" alt="" width="62" height="56"></span></span><h2 id="nwh">Joyeux Noël !</h2></div><div class="nb"><p>Le groupe ÉCHANGO vous souhaite un Noël léger, des rires partagés et tout ce que vous désirez en prime. <b>JOYEUX NOËL !</b></p><span class="sg">— Le groupe ÉCHANGO</span><button class="btn" id="nwx">Merci, pareil à vous !</button></div></div>';
+    $('#app').appendChild(el);el.style.opacity='';
+    el.addEventListener('click',function(e){if(e.target===el)nwClose();});
+    el.querySelector('#nwx').addEventListener('click',nwClose);
+    el.addEventListener('keydown',function(e){if(e.key==='Escape')nwClose();});
+    el.querySelector('#nwx').focus();
+  }
+  function nwish(){
+    var force=false;try{force=new URLSearchParams(location.search).get('noel')==='1';}catch(e){}
+    var d=new Date(),ok=d.getMonth()===11&&d.getDate()>=25,key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    if(!force){if(!ok||lsGet('ec-nw')===key)return;}
+    setTimeout(function(){if(document.hidden&&!force)return;if(!force)lsSet('ec-nw',key);nwOpen();},1800);
+  }
   var lb=null;
   function lbClose(fromPop){
     if(!lb)return;var l=lb;lb=null;
@@ -2119,6 +2150,7 @@ var T0=Date.now(),splashDone=false;
   setInterval(function(){if(S.view!=='home'||document.hidden||Date.now()-S.banAt<9000)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;S.ban=(S.ban+1)%nBan();applyBan();},6000);
   if(S.sess&&!recov){loadFavs();checkAdmin();}
   trackVisit();
+  if(!recov)nwish();
   if(recov){
     http(SB+'/auth/v1/user',{headers:hdr({},recov.access_token)}).then(function(u){
       if(!u||!UUID.test(String(u.id||'')))throw new Error('bad user');
