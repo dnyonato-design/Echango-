@@ -1315,7 +1315,7 @@ var T0=Date.now(),splashDone=false;
     if(!S.sess)return '<div class="actionbar"><button class="btn" data-a="loginToContact">Se connecter pour contacter</button></div>';
     var ph=S.phones[p.seller_id];
     if(ph&&ph!=='loading'){
-      var msg=encodeURIComponent('Bonjour, je suis intéressé(e) par votre annonce « '+p.title+' » sur Échango.');
+      var msg=encodeURIComponent('Bonjour 👋, votre annonce sur Échango m’intéresse :\n\n« '+p.title+' »\nPrix : '+fmt(p.price)+(p.loc?'\nLieu : '+p.loc:'')+'\n\nEst-elle toujours disponible ?\n\n'+shareUrl(p));
       return '<div class="actionbar"><a class="btn" href="https://wa.me/228'+ph+'?text='+msg+'" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a><a class="btn ghost" href="tel:+228'+ph+'">Appeler</a></div>';
     }
     return '<div class="actionbar"><button class="btn" disabled>'+(ph===null?'Numéro indisponible':'Chargement…')+'</button></div>';
